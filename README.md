@@ -244,4 +244,4 @@ The most useful cases to inspect will be the disagreements. If a second opinion 
 
 ---
 
-The implementation, full task bank and raw logs stay private. I use OpenAI Codex for development and editing.
+The implementation, full task bank and raw logs stay private.
