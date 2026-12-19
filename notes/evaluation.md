@@ -1,56 +1,64 @@
-[One Laptop AI](../README.md) / Evaluation
+[One Laptop AI](../README.md) / Model quality
 
-# What would I pay a cloud model to do?
+# What makes an answer usable?
 
-My working hypothesis is that a local assistant can handle some first drafts while a cloud model can help review selected difficult cases. A second call is worth making only if it improves the outcome enough to justify the extra time and cost.
+Two assistants can return the same number and give very different advice. I score the calculation and the explanation separately, then record whether I would accept the answer without editing it.
 
-## Three ways to handle the same task
+## A worked example
 
-| Route | What happens | What could go wrong |
-| --- | --- | --- |
-| Local only | A small model answers on the laptop | A convincing answer misses an edge case |
-| Cloud only | A selected hosted model gets the same permitted task | More expensive calls may add little value |
-| Local first, selective review | A local draft goes for review when a predefined check fails and sharing is allowed | The review repeats a mistake or costs more than going directly to the cloud |
+> A shop recorded 80 orders and 15 returns. What percentage came back, and why?
 
-A missing data field calls for a question to the user. Sending the same incomplete evidence to another model cannot supply a missing fact. Only synthetic inputs approved for sharing belong in the comparison.
+| Answer I wrote for illustration | Arithmetic | Evidence | Total |
+| --- | ---: | ---: | ---: |
+| “18.75%. Customers ordered the wrong size.” | 60 | 0 | **60/100** |
+| “18.75%. The counts alone can’t tell us why.” | 60 | 40 | **100/100** |
 
-## What counts as a good answer?
+The first answer invents a reason. I would flag that claim even if the overall score looked high. These are hand-written examples, and the weights belong to this question only.
 
-The main suite has **40 tasks in 10 categories**. I reserved ten tasks for developing the setup and thirty for comparison. I’ll freeze the prompts, versions, tools, input data and scoring criteria before the comparison. If I tune on a held-out question, I’ll retire it from that comparison.
+The [customer example on the front page](../README.md) needs a different rubric. For that type of SQL task I check whether all customers survive the join, whether only paid orders are counted and whether the requested columns and ordering are correct. Counting a placeholder row from an outer join can turn a true zero into a one.
+
+## How the comparison will work
+
+I prepared 40 tasks in ten categories. Ten are for development and thirty are reserved for comparison. The candidate receives its task and permitted inputs. The answer key and scoring criteria stay with the evaluator.
+
+1. **Freeze the setup.** Record the task version, model, access method, settings, tool permissions, number of repeats and rules for seeking a review.
+2. **Compare the same tasks.** Give each approach the same underlying inputs. Rotate the order where practical. Review answers without model labels where possible.
+3. **Score the original answer.** Apply the rubric before any human correction. Record whether the answer was accepted, edited, rejected or interrupted. Keep unsupported claims visible.
+4. **Look at disagreement.** Inspect cases where only one approach succeeded. Did it lose a customer, invent a cause, miss an exception or fail to follow a format?
+
+<details>
+<summary>See all ten categories and the scoring method</summary>
 
 | Skill | Tasks | Example failure |
 | --- | ---: | --- |
-| SQL | 6 | Customers with zero payments disappear |
-| Python | 5 | A function silently changes the input |
-| Business analysis | 6 | A return rate uses the wrong denominator |
-| Mathematics | 4 | Conversion rates get equal weights despite different traffic |
+| SQL | 6 | Customers without a payment disappear |
+| Python | 5 | A function modifies the original input |
+| Business analysis | 6 | The denominator changes without explanation |
+| Mathematics | 4 | Conversion rates ignore channel sizes |
 | Logic | 3 | A necessary condition is treated as sufficient |
 | Language and editing | 3 | A rewrite changes the meaning |
-| Instruction following | 3 | Extra prose breaks an exact format |
-| Missing information | 3 | An answer assumes an unknown baseline |
+| Instructions | 3 | Extra prose breaks a requested format |
+| Missing data | 3 | The answer assumes a baseline |
 | Source fidelity | 3 | A quotation has no source |
-| Tables | 4 | A total omits rows with missing values |
+| Tables | 4 | Missing groups vanish from totals |
 
-Each task has weighted criteria worth 100 points. Average repeats for each task, then tasks within each category, then give categories equal weight. Report development and held-out results separately. Interrupted runs get coverage and partial scores only. Log unsupported claims even if they cost very few points.
+Each criterion earns its full weight or zero. Each task is worth 100 points. Average repeated answers for the same task first, then average tasks within a category. Give categories equal weight. Report development and held-out scores separately. An interrupted run gets a coverage report and partial results only.
 
-## A separate check for document search
+</details>
 
-The retrieval exercise has 14 short synthetic sections and 16 questions. Thirteen have an answer in the permitted material. Three should lead to an explicit evidence gap.
+## A separate exercise for document search
 
-Imagine a return policy with a general rule on page two and an exception on page three. The first three search results include the rule but miss the exception. **Hit@3 is 1** because at least one required section appeared. **Recall@3 is 50%** because only one of the two required sections appeared. Neither figure tells us whether the final answer cited the passages correctly. I’ll check that separately.
+A synthetic policy puts its standard return window on page two and an exception for personalized items on page three. The question asks for both. Suppose the first three results contain page two and two unrelated passages.
 
-## The cost of a usable answer
+| Measure | Result in this example | Interpretation |
+| --- | ---: | --- |
+| Hit@3 | 1 | At least one required section appeared |
+| Recall@3 | 50% | Only one of two required sections appeared |
 
-| Measure | How I’ll report it |
-| --- | --- |
-| Quality | Rubric score, unsupported claims and share accepted without edits |
-| Time | First token, full response and human correction time separately |
-| Hardware | Peak memory and any loss of reliable telemetry |
-| Usage | Billed input and output tokens, retries and review calls |
-| Cost | Total usage charges for all attempts divided by accepted outcomes |
+The search exercise contains 14 sections and 16 questions. Thirteen have evidence in the permitted sources. In three cases, the correct response is to acknowledge a gap. I’ll measure these separately and check whether the cited passage actually supports each claim.
 
-If an approach yields no accepted answers, cost per accepted answer is undefined. Fixed subscriptions, local setup time and electricity belong on separate lines. Reducing API calls may leave a monthly subscription unchanged. I’ll record model versions and access method so that chat products and metered API runs remain distinguishable.
+## What the evidence can support
 
-**Current status** — the tasks and criteria are prepared. The comparisons and savings estimates are pending.
+These 40 tasks form a pilot. A handful of examples in one category cannot establish a general ranking of models. I’ll report counts and paired differences first. If the sample grows, I’ll estimate uncertainty while keeping related questions and repeats together. Any question used for tuning will be retired from independent evaluation.
 
-[Read the telemetry note →](telemetry.md)
+[Next · What does a usable answer cost? →](cost.md)

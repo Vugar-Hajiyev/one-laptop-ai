@@ -1,45 +1,40 @@
 # One Laptop AI
 
-**Which parts of a data analyst’s day are worth sending to the cloud?**
+**Can a small model on my laptop handle the first draft of a data analysis?**
 
-![A laptop and a cloud exchanging a stream of blue dots](assets/local-and-cloud.png)
+![A laptop and a cloud connected by a trail of light](assets/local-and-cloud.png)
 
-I want to know when a small model on my laptop can do useful work on its own, and when a second opinion from a cloud model earns its keep. My first question is simple. If I save money on API calls but spend longer fixing the answer, what did I actually save?
+While building workflows in Dify and n8n, I became curious about the step that sends a request to a model. What would change if I ran that step on my own laptop and asked a cloud model for a second opinion only on difficult tasks?
 
-[Read a worked example](notes/return-rate.md) · [Explore the evaluation plan](notes/evaluation.md) · [See the telemetry design](notes/telemetry.md)
+I’m comparing three approaches to the same work. A local model answers alone, a hosted model answers alone, or a local model drafts an answer and a hosted model reviews selected cases. I want to know **how often I can use the answer as it stands, how long corrections take and what each usable answer costs**.
 
-## A question you can check in a minute
+> **Current stage** — I’ve built a Python monitor and prepared the evaluation tasks. The combined report still needs verification. The first model run and all cost comparisons are ahead.
 
-> A shop had 80 orders and 15 returns. What percentage came back, and why?
+## A small SQL problem that can fool a reviewer
 
-Both answers below get the arithmetic right. Only one respects the limits of the data.
+Ask an assistant to count paid orders for **every** customer. Here is a miniature example with three fictional customers.
 
-| Illustrative answer | Calculation | Evidence | Score |
-| --- | ---: | ---: | ---: |
-| “18.75%. The items were the wrong size.” | 60 | 0 | **60/100** |
-| “18.75%. The counts alone can’t tell us why.” | 60 | 40 | **100/100** |
+| Customer | Order history | Correct paid count |
+| --- | --- | ---: |
+| A | Two paid orders | 2 |
+| B | One cancelled order | 0 |
+| C | No orders | 0 |
 
-I wrote these examples to explain the scoring rule. **No model has been benchmarked yet.** The next [case study](notes/return-rate.md) shows how two different percentages can both be correct.
+A query that returns only A gets the total right. It also makes two customers disappear. Anyone using that report to find customers who have never paid would get the wrong list.
 
-## What’s ready
+This is why I check the rows that should be present as well as the arithmetic. [See how I grade an answer →](notes/evaluation.md)
 
-| Area | Work so far | Next question |
-| --- | --- | --- |
-| Reliability | Python resource monitor, read-only sensor adapter and nine simulated scenarios | Can I tell a healthy reading from an outdated one? |
-| Answer quality | 40 tasks across 10 categories with reference answers and scoring criteria | Which mistakes survive a quick human review? |
-| Document search | 16 questions over 14 synthetic sections | Can the assistant find a rule and the exception on the next page? |
-| Workflow design | Eight role descriptions and seven metric definitions | When should an assistant ask for clarification or request a second opinion? |
+## Explore the project
 
-The combined telemetry report awaits regression checks. The model comparison, search index and task routing are planned experiments.
+| If you’re interested in… | Start here |
+| --- | --- |
+| **Data analysis** | [How the same 12 orders give return rates of 20% and 13.79%](notes/return-rate.md) |
+| **Engineering** | [How the monitor handles a sensor that stops updating](notes/telemetry.md) |
+| **Model quality** | [How I designed 40 tasks and a separate document search exercise](notes/evaluation.md) |
+| **Cost and productivity** | [How I’ll account for retries, cloud calls and time spent correcting answers](notes/cost.md) |
 
-## Five field notes
+The next step is a short CPU-only run. I’ll report which tasks each approach handles, where it fails and how much human review it needs.
 
-| Part | Focus | Status |
-| --- | --- | --- |
-| 01 | [What would I pay a cloud model to do?](notes/evaluation.md) | Method ready |
-| 02 | [What can one laptop handle?](notes/telemetry.md) | Monitor built, first inference pending |
-| 03 | [Can I trust the analysis?](notes/return-rate.md) | Worked example ready, comparisons pending |
-| 04 | Can document search find the exception? | Questions prepared |
-| 05 | What stays local, what goes to the cloud, and what does it cost? | Planned |
+---
 
-I’ll publish the mistakes, correction time and costs alongside the results. This public portfolio contains selected design notes and synthetic examples. The implementation and raw logs stay private. I use OpenAI Codex for development and editing.
+This portfolio uses synthetic examples. The implementation, full task bank and raw logs stay private. I use OpenAI Codex for development and editing.
